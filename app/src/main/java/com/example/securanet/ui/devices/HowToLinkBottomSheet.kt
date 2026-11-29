@@ -24,7 +24,7 @@ fun HowToLinkBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SurfaceWhite,
+        containerColor = CardSurface,
         tonalElevation = 0.dp
     ) {
         Column(
@@ -46,7 +46,7 @@ fun HowToLinkBottomSheet(
                     Icon(
                         painter = painterResource(id = R.drawable.help_outline_24px),
                         contentDescription = null,
-                        tint = NavyPrimary,
+                        tint = BrandPrimary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -65,7 +65,7 @@ fun HowToLinkBottomSheet(
 
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = SoftBackground,
+                color = PageBackground,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -85,8 +85,8 @@ fun HowToLinkBottomSheet(
             Button(
                 onClick = onClose,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NavyPrimary,
-                    contentColor = OnNavy
+                    containerColor = BrandPrimary,
+                    contentColor = OnBrandPrimary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier

@@ -8,7 +8,9 @@ data class DevicesState(
     val devices: List<Device> = emptyList(),
     val reconnectingDeviceId: String? = null,
     val deviceToUnlink: Device? = null,
-    val snackbarMessage: String? = null,
+    @androidx.annotation.StringRes val snackbarMessage: Int? = null,
+    val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
 
     // Link sheet flow
     val isLinkSheetOpen: Boolean = false,

@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.securanet.domain.model.Device
 import com.example.securanet.domain.model.DeviceType
 import com.example.securanet.domain.model.DiscoveredDevice
+import com.example.securanet.domain.model.toAppError
+import com.example.securanet.R
+import com.example.securanet.presentation.common.errorMessageRes
 import com.example.securanet.domain.repository.DeviceRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,6 +32,17 @@ class DevicesViewModel(
             deviceRepository.getDevices().collect { devices ->
                 _state.update { it.copy(devices = devices) }
             }
+        }
+        refresh()
+    }
+
+    /** Syncs the linked devices with GET /devices. */
+    fun refresh() {
+        viewModelScope.launch {
+            _state.update { it.copy(isRefreshing = true) }
+            deviceRepository.refresh()
+                .onFailure { e -> _state.update { it.copy(snackbarMessage = e.toAppError().errorMessageRes()) } }
+            _state.update { it.copy(isRefreshing = false, isLoading = false) }
         }
     }
 
@@ -95,47 +109,38 @@ class DevicesViewModel(
         _state.update { it.copy(isLinkingDevice = true) }
 
         viewModelScope.launch {
-            deviceRepository.linkDevice(discoveredDevice.type)
-            val updatedDevice = _state.value.devices.firstOrNull { it.type == discoveredDevice.type }
-                ?: Device(
-                    id = discoveredDevice.id,
-                    type = discoveredDevice.type,
-                    name = discoveredDevice.name,
-                    isLinked = true,
-                    isConnected = true,
-                    batteryPercent = 100
-                )
-
-            _state.update {
-                it.copy(
-                    isLinkingDevice = false,
-                    isLinkSheetOpen = false,
-                    selectedDeviceType = null,
-                    isScanning = false,
-                    discoveredDevices = emptyList(),
-                    linkedSuccessDevice = updatedDevice
-                )
-            }
+            deviceRepository.linkDevice(discoveredDevice)
+                .onSuccess { linkedDevice ->
+                    _state.update {
+                        it.copy(
+                            isLinkingDevice = false,
+                            isLinkSheetOpen = false,
+                            selectedDeviceType = null,
+                            isScanning = false,
+                            discoveredDevices = emptyList(),
+                            linkedSuccessDevice = linkedDevice
+                        )
+                    }
+                }
+                .onFailure { e ->
+                    _state.update { it.copy(isLinkingDevice = false, snackbarMessage = e.toAppError().errorMessageRes()) }
+                }
         }
     }
 
+    /**
+     * Simulated Bluetooth scan result. Each run produces a unique device code
+     * (SN-0xx button / SN-1xx sensor) and MAC so the API accepts the registration.
+     */
     private fun generateFakeDiscoveredDevices(type: DeviceType): List<DiscoveredDevice> {
-        return when (type) {
-            DeviceType.PANIC_BUTTON -> listOf(
-                DiscoveredDevice(
-                    id = "panic_button_1",
-                    name = "SecuraNet Panic Button #042",
-                    type = DeviceType.PANIC_BUTTON
-                )
-            )
-            DeviceType.SMART_SENSOR -> listOf(
-                DiscoveredDevice(
-                    id = "smart_sensor_1",
-                    name = "SecuraNet Sensor #108",
-                    type = DeviceType.SMART_SENSOR
-                )
-            )
+        val number = (1..99).random()
+        val code = type.codePrefix + number.toString().padStart(2, '0')
+        val mac = (1..6).joinToString(":") { "%02X".format((0..255).random()) }
+        val name = when (type) {
+            DeviceType.PANIC_BUTTON -> "Botón de Pánico $code"
+            DeviceType.SMART_SENSOR -> "Sensor Inteligente $code"
         }
+        return listOf(DiscoveredDevice(id = code, name = name, type = type, deviceCode = code, macAddress = mac))
     }
 
     // ── Test Signal Sheet Flow ───────────────────────────────────────────────────
@@ -199,12 +204,6 @@ class DevicesViewModel(
 
     // ── Existing Device Actions ──────────────────────────────────────────────────
 
-    fun linkDevice(type: DeviceType) {
-        viewModelScope.launch {
-            deviceRepository.linkDevice(type)
-        }
-    }
-
     fun requestUnlink(device: Device) {
         _state.update { it.copy(deviceToUnlink = device) }
     }
@@ -218,6 +217,8 @@ class DevicesViewModel(
         _state.update { it.copy(deviceToUnlink = null) }
         viewModelScope.launch {
             deviceRepository.unlinkDevice(device.id)
+                .onSuccess { _state.update { it.copy(snackbarMessage = R.string.device_unlinked) } }
+                .onFailure { e -> _state.update { it.copy(snackbarMessage = e.toAppError().errorMessageRes()) } }
         }
     }
 
@@ -226,6 +227,7 @@ class DevicesViewModel(
         _state.update { it.copy(reconnectingDeviceId = id) }
         viewModelScope.launch {
             deviceRepository.reconnectDevice(id)
+                .onFailure { e -> _state.update { it.copy(snackbarMessage = e.toAppError().errorMessageRes()) } }
             _state.update { it.copy(reconnectingDeviceId = null) }
         }
     }

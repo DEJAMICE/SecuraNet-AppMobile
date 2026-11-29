@@ -36,7 +36,7 @@ fun LinkDeviceBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SurfaceWhite,
+        containerColor = CardSurface,
         tonalElevation = 0.dp
     ) {
         Column(
@@ -133,25 +133,25 @@ fun LinkDeviceBottomSheet(
                                 modifier = Modifier
                                     .size(110.dp)
                                     .clip(CircleShape)
-                                    .background(NavyPrimary.copy(alpha = 0.05f))
+                                    .background(BrandPrimary.copy(alpha = 0.05f))
                             )
                             Box(
                                 modifier = Modifier
                                     .size(80.dp)
                                     .clip(CircleShape)
-                                    .background(NavyPrimary.copy(alpha = 0.12f))
+                                    .background(BrandPrimary.copy(alpha = 0.12f))
                             )
                             Box(
                                 modifier = Modifier
                                     .size(54.dp)
                                     .clip(CircleShape)
-                                    .background(NavyPrimary),
+                                    .background(BrandPrimary),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.bluetooth_24px),
                                     contentDescription = null,
-                                    tint = OnNavy,
+                                    tint = OnBrandPrimary,
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -212,7 +212,7 @@ private fun SelectableDeviceTypeCard(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val borderColor = if (isSelected) NavyPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+    val borderColor = if (isSelected) BrandPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
     } else {
@@ -243,8 +243,8 @@ private fun SelectableDeviceTypeCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val iconBg = if (isSelected) NavyPrimary else MaterialTheme.colorScheme.surfaceVariant
-                val iconTint = if (isSelected) OnNavy else MaterialTheme.colorScheme.onSurfaceVariant
+                val iconBg = if (isSelected) BrandPrimary else MaterialTheme.colorScheme.surfaceVariant
+                val iconTint = if (isSelected) OnBrandPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 
                 Box(
                     modifier = Modifier
@@ -266,13 +266,13 @@ private fun SelectableDeviceTypeCard(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(NavyPrimary),
+                            .background(BrandPrimary),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.check_circle_24px),
                             contentDescription = null,
-                            tint = OnNavy,
+                            tint = OnBrandPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -329,7 +329,7 @@ private fun DiscoveredDeviceRow(
                     Icon(
                         painter = painterResource(id = R.drawable.bluetooth_24px),
                         contentDescription = null,
-                        tint = NavyPrimary,
+                        tint = BrandPrimary,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -348,8 +348,8 @@ private fun DiscoveredDeviceRow(
                 onClick = onLink,
                 enabled = !isLinking,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NavyPrimary,
-                    contentColor = OnNavy
+                    containerColor = BrandPrimary,
+                    contentColor = OnBrandPrimary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.heightIn(min = 48.dp)
@@ -357,7 +357,7 @@ private fun DiscoveredDeviceRow(
                 if (isLinking) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(16.dp),
-                        color = OnNavy,
+                        color = OnBrandPrimary,
                         strokeWidth = 2.dp
                     )
                 } else {

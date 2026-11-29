@@ -33,7 +33,7 @@ fun TestSignalBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SurfaceWhite,
+        containerColor = CardSurface,
         tonalElevation = 0.dp
     ) {
         Column(
@@ -99,10 +99,10 @@ fun TestSignalBottomSheet(
                             modifier = Modifier
                                 .size(100.dp)
                                 .clip(CircleShape)
-                                .background(NavyPrimary.copy(alpha = 0.06f))
+                                .background(BrandPrimary.copy(alpha = 0.06f))
                         )
                         CircularProgressIndicator(
-                            color = NavyPrimary,
+                            color = BrandPrimary,
                             strokeWidth = 3.dp,
                             modifier = Modifier.size(54.dp)
                         )
@@ -174,8 +174,8 @@ fun TestSignalBottomSheet(
                     Button(
                         onClick = onClose,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = OnNavy
+                            containerColor = BrandPrimary,
+                            contentColor = OnBrandPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier

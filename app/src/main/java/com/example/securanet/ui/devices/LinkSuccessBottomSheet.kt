@@ -29,7 +29,7 @@ fun LinkSuccessBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDone,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = SurfaceWhite,
+        containerColor = CardSurface,
         tonalElevation = 0.dp
     ) {
         Column(
@@ -83,8 +83,8 @@ fun LinkSuccessBottomSheet(
             Button(
                 onClick = onTestNow,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NavyPrimary,
-                    contentColor = OnNavy
+                    containerColor = BrandPrimary,
+                    contentColor = OnBrandPrimary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier

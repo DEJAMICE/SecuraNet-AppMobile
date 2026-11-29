@@ -6,7 +6,7 @@
     <string name="password">Password</string>
     <string name="login">Login</string>
     <string name="register">Register</string>
-    <string name="dont_have_account">Don\'t have an account? Register</string>
+    <string name="dont_have_account">Don\\x27t have an account? Register</string>
     <string name="already_have_account">Already have an account? Login</string>
     <string name="invalid_email">Invalid email format</string>
     <string name="invalid_password">Password must be at least 8 characters</string>
@@ -19,7 +19,7 @@
     <string name="nav_profile">Profile</string>
 
     <!-- Contacts / Trusted Network -->
-    <string name="add_contact">Add Contact</string>
+    <string name="add_contact">Add contact</string>
     <string name="contact_name">Name</string>
     <string name="contact_relationship">Relationship</string>
     <string name="relationship_hint">e.g. Mother, Friend</string>
@@ -52,9 +52,9 @@
 
     <!-- SOS – Countdown -->
     <string name="sos_countdown_title">SOS activated</string>
-    <string name="sos_countdown_subtitle">If you don\'t respond, your priority contacts will be notified.</string>
+    <string name="sos_countdown_subtitle">If you don\\x27t respond, your priority contacts will be notified.</string>
     <string name="sos_countdown_seconds_desc">%1$d seconds remaining</string>
-    <string name="sos_im_okay_cancel">I\'m okay – Cancel</string>
+    <string name="sos_im_okay_cancel">I\\x27m okay – Cancel</string>
     <string name="sos_send_now">Send SOS now</string>
     <string name="sos_send_now_desc">Send SOS alert immediately without waiting</string>
 
@@ -65,14 +65,14 @@
     <string name="sos_priority_notified">%1$d priority contact(s) notified</string>
     <string name="sos_no_priority_message">You have contacts, but none is marked as priority. Mark at least one contact as priority so they receive your SOS alerts.</string>
     <string name="sos_go_to_trusted_network">Go to Trusted network</string>
-    <string name="sos_no_contacts_message">You don\'t have any trusted contacts yet. Add one so they can receive your emergency alerts.</string>
+    <string name="sos_no_contacts_message">You don\\x27t have any trusted contacts yet. Add one so they can receive your emergency alerts.</string>
     <string name="sos_add_trusted_contact">Add trusted contact</string>
     <string name="sos_simulated_location">Simulated location</string>
     <string name="sos_call_emergency">Call emergency services (105)</string>
     <string name="sos_call_emergency_desc">Open dialer to call emergency services</string>
-    <string name="sos_cancel_alert">I\'m safe – Cancel alert</string>
+    <string name="sos_cancel_alert">I\\x27m safe – Cancel alert</string>
     <string name="sos_cancel_alert_desc">Hold for 2 seconds to cancel the SOS alert</string>
-    <string name="sos_prototype_disclaimer">Prototype: alerts are simulated.</string>
+    <string name="sos_prototype_disclaimer">Location is simulated (UPC San Isidro) until GPS is enabled.</string>
 
     <!-- Devices Tab -->
     <string name="devices_title">IoT Devices</string>
@@ -104,7 +104,7 @@
     <string name="device_test_signal_sent">Test signal sent (simulated)</string>
 
     <string name="device_unlink_dialog_title">Unlink device</string>
-    <string name="device_unlink_dialog_message">Are you sure you want to unlink %1$s? You won\'t be able to use it for emergency alerts until re-linked.</string>
+    <string name="device_unlink_dialog_message">Are you sure you want to unlink %1$s? You won\\x27t be able to use it for emergency alerts until re-linked.</string>
     <string name="device_unlink_confirm">Unlink</string>
 
     <string name="device_panic_button">Panic Button</string>
@@ -149,4 +149,315 @@
     <!-- Home Tab Device Chip -->
     <string name="home_button_connected">Button connected</string>
     <string name="home_button_disconnected">Button disconnected</string>
+
+    <!-- Phase 0: auth, profile, errors -->
+    <string name="app_tagline">Walk calmly. We\'re with you.</string>
+    <string name="auth_login_title">Welcome back</string>
+    <string name="auth_login_subtitle">Sign in to keep your safety network active.</string>
+    <string name="auth_register_title">Your safety network starts here</string>
+    <string name="auth_register_subtitle">Set up your account in less than a minute.</string>
+    <string name="auth_tab_register">Create account</string>
+    <string name="auth_tab_login">Sign in</string>
+    <string name="auth_login_cta">Sign in</string>
+    <string name="auth_register_cta">Create account</string>
+    <string name="auth_terms_notice">By continuing you accept the Terms of Service and the Privacy Policy (Law No. 29733).</string>
+    <string name="full_name">Full name</string>
+    <string name="phone_number">Mobile phone</string>
+    <string name="password_rules_hint">At least 8 characters, one uppercase letter and one number.</string>
+    <string name="password_required">Enter your password</string>
+    <string name="invalid_full_name">Enter your full name</string>
+    <string name="invalid_phone">Enter a valid 9-digit mobile number</string>
+    <string name="invalid_password_strong">Use at least 8 characters, one uppercase letter and one number</string>
+    <string name="profile_type_question">How will you use SecuraNet?</string>
+    <string name="profile_type_student">Student</string>
+    <string name="profile_type_night_worker">Night worker</string>
+    <string name="profile_type_standard">Other</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="error_network">No internet connection. Check your network and try again.</string>
+    <string name="error_timeout">The server took too long to respond. Try again in a moment.</string>
+    <string name="error_invalid_credentials">Incorrect email or password.</string>
+    <string name="error_email_in_use">An account with this email already exists.</string>
+    <string name="error_validation">Please check the data you entered.</string>
+    <string name="error_server">The service is temporarily unavailable. Try again later.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="server_waking_up">Waking up the server… the first request can take up to a minute.</string>
+    <string name="session_expired">Your session expired. Please sign in again.</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="theme_auto_night">Automatic (night mode)</string>
+    <string name="theme_auto_night_hint">Dark from 6 p.m. to 6 a.m.</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="logout">Log out</string>
+    <string name="logout_dialog_title">Log out?</string>
+    <string name="logout_dialog_message">You\'ll stop receiving alerts on this device until you sign in again.</string>
+    <string name="plan_free">Free plan</string>
+    <string name="plan_premium">Premium</string>
+    <string name="app_version">Version %1$s</string>
+
+    <!-- Phase 1: contacts, devices, alerts, profile -->
+    <string name="contact_mark_priority">Mark %1$s as priority</string>
+    <string name="contact_unmark_priority">Remove %1$s from priority</string>
+    <string name="contacts_load_error_title">We couldn\'t load your network</string>
+    <string name="retry">Retry</string>
+    <string name="contacts_empty_message">Add the people who should receive your SOS alerts.</string>
+    <string name="contacts_summary">%1$d contacts · %2$d priority</string>
+    <string name="contacts_no_priority_banner">Mark at least one contact as priority (★) so they receive your SOS.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_contact_message">%1$s will no longer receive your alerts.</string>
+    <string name="edit_contact">Edit contact</string>
+    <string name="contact_form_subtitle">This person will receive your SOS alerts.</string>
+    <string name="relationship_family">Family</string>
+    <string name="relationship_partner">Partner</string>
+    <string name="relationship_friend">Friend</string>
+    <string name="relationship_coworker">Coworker</string>
+    <string name="relationship_classmate">Classmate</string>
+    <string name="relationship_other_hint">Relationship (or type another)</string>
+    <string name="relationship_required">Choose or type the relationship</string>
+    <string name="email_optional">Email (optional)</string>
+    <string name="priority_contact_title">Priority contact</string>
+    <string name="priority_contact_hint">Gets your SOS first. They\'ll see your location only when you start tracking or an SOS.</string>
+    <string name="save_changes">Save changes</string>
+    <string name="contact_added">Contact added</string>
+    <string name="contact_updated">Contact updated</string>
+    <string name="contact_deleted">Contact deleted</string>
+    <string name="error_conflict">That information is already registered.</string>
+    <string name="error_not_found">We couldn\'t find that item. Refresh and try again.</string>
+    <string name="device_unlinked">Device unlinked</string>
+    <string name="sos_dispatch_sending">Registering your alert and notifying your network…</string>
+    <string name="sos_dispatch_location">Location shared with your network</string>
+    <string name="sos_dispatch_contacts">%1$d contact(s) notified</string>
+    <string name="sos_dispatch_police">PNP 105 / Serenazgo alerted</string>
+    <string name="sos_dispatch_failed">We couldn\'t register the alert. If you\'re in danger, call 105.</string>
+    <string name="subscription_title">Subscription plan</string>
+    <string name="plan_free_benefits">Essential safety features</string>
+    <string name="plan_premium_benefits">Advanced features: AI routes and live tracking</string>
+    <string name="plan_current">Current plan</string>
+    <string name="plan_change_title">Change plan?</string>
+    <string name="plan_change_to_premium">You\'ll switch to Premium. Payment is simulated in this version.</string>
+    <string name="plan_change_to_free">You\'ll go back to the Free plan and lose Premium features.</string>
+    <string name="confirm">Confirm</string>
+    <string name="plan_updated">Plan updated</string>
+    <string name="alert_history_title">Alert history</string>
+    <string name="alert_history_empty">You have no alerts yet.</string>
+    <string name="alert_history_item_title">SOS alert</string>
+    <string name="alert_status_active">Active</string>
+    <string name="alert_status_resolved">Resolved</string>
+    <string name="alert_status_cancelled">Cancelled</string>
+    <string name="alert_status_unknown">Unknown</string>
+    <string name="security_title">Security</string>
+    <string name="change_password">Change password</string>
+    <string name="current_password">Current password</string>
+    <string name="new_password">New password</string>
+    <string name="confirm_password">Confirm new password</string>
+    <string name="update_password">Update password</string>
+    <string name="passwords_do_not_match">Passwords don\'t match</string>
+    <string name="current_password_wrong">Current password is incorrect</string>
+    <string name="password_updated">Password updated</string>
+    <string name="edit_profile">Edit</string>
+    <string name="profile_updated">Profile updated</string>
+
+    <!-- Phase 2: TB2 experiments (consent, EXP-01, EXP-02) -->
+    <string name="consent_title">Help us improve SecuraNet</string>
+    <string name="consent_body">If you agree, we\'ll anonymously record how you use the app (for example, if you cancel an alert or start a route) to improve it.</string>
+    <string name="consent_point_1">We never send your name, phone, email or exact location.</string>
+    <string name="consent_point_2">Your safety features work the same either way.</string>
+    <string name="consent_point_3">You can change it anytime in Profile → Privacy (Law No. 29733).</string>
+    <string name="consent_accept">Accept and take part</string>
+    <string name="consent_decline">No, thanks</string>
+    <string name="consent_saved_on">Thanks! You\'re helping improve SecuraNet</string>
+    <string name="consent_saved_off">Usage analytics turned off</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="consent_switch_title">Take part in product improvements</string>
+    <string name="consent_switch_hint">Anonymous usage analytics. No personal data.</string>
+    <string name="auto_alerts_title">Automatic alerts</string>
+    <string name="auto_alerts_hint">Time you\'ll have to cancel when the sensor detects a fall, before your SOS is sent.</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="countdown_saved">Countdown saved</string>
+    <string name="auto_alert_title">Fall detected</string>
+    <string name="auto_alert_subtitle">If you don\'t respond, we\'ll send an SOS alert to your trusted network.</string>
+    <string name="im_ok_button">I\'M OK</string>
+    <string name="im_ok_button_hint">Tap anywhere on this button to cancel</string>
+    <string name="im_ok_button_desc">I\'m OK. Cancel the automatic alert.</string>
+    <string name="simulate_fall_title">Simulate fall detection</string>
+    <string name="simulate_fall_hint">Test the smart sensor\'s automatic alert. You can cancel it before it\'s sent.</string>
+    <string name="simulate_fall_action">Simulate fall</string>
+    <string name="nav_safe_route">Safe route</string>
+    <string name="nav_safe_route_short">Route</string>
+    <string name="where_to_title">Where are you going?</string>
+    <string name="where_to_subtitle">Find the safest route to your destination</string>
+    <string name="route_title">Safe route</string>
+    <string name="route_subtitle">Plan your trip avoiding risk zones</string>
+    <string name="route_reports_layer">Community reports (%1$d)</string>
+    <string name="route_origin">From</string>
+    <string name="route_destination">Where to?</string>
+    <string name="route_destination_required">Enter a destination</string>
+    <string name="route_transport">Transport</string>
+    <string name="transport_walk">Walk</string>
+    <string name="transport_bike">Bike</string>
+    <string name="transport_car">Car</string>
+    <string name="route_offline">No connection: we can\'t calculate routes right now.</string>
+    <string name="route_calculate">Find safe route</string>
+    <string name="route_options_title">Choose your route</string>
+    <string name="route_safe">Safe route (AI recommended)</string>
+    <string name="route_fast">Fast route</string>
+    <string name="route_eta">%1$d min · %2$.1f km</string>
+    <string name="route_safe_detail">Avoids %1$d risk zones</string>
+    <string name="route_fast_detail">Goes through a risk zone</string>
+    <string name="route_safety">safety</string>
+    <string name="route_share_title">Share trip with my trusted contacts</string>
+    <string name="route_share_hint">They can follow your trip until you arrive.</string>
+    <string name="route_start">Start safe route</string>
+    <string name="route_tracking_shared">Tracking active · shared with your contacts</string>
+    <string name="route_tracking_private">Tracking active</string>
+    <string name="route_remaining">About %1$d min to your destination</string>
+    <string name="route_arrived">I arrived safely</string>
+    <string name="route_stop">Stop tracking</string>
+    <string name="route_arrived_message">Route finished. You arrived safely!</string>
+    <string name="route_stopped_message">Tracking stopped</string>
+
+    <!-- Phase 3: maps -->
+    <string name="map_enable_location">Enable location</string>
+    <string name="map_demo_location">Demo location · UPC San Isidro</string>
+    <string name="map_my_location">My location</string>
+    <string name="map_zone_incidents">%1$d incidents reported</string>
+    <string name="close">Close</string>
+    <string name="sos_live_location">Your location</string>
+    <string name="route_tap_map_hint">Tap the map to set the destination</string>
+    <string name="route_origin_demo">%1$s (demo location)</string>
+    <string name="route_origin_current">Your current location</string>
+    <string name="route_origin_locating">Locating…</string>
+    <string name="route_searching">Searching addresses…</string>
+    <string name="route_unavailable">We couldn\'t calculate a route. Try another destination.</string>
+    <string name="route_no_zones">No risk zones on the way</string>
+    <string name="route_crosses_zones">Crosses %1$d risk zone(s)</string>
+
+    <!-- Phase 3: community reports -->
+    <string name="report_new">Report incident</string>
+    <string name="back">Back</string>
+    <string name="reports_title">Community reports</string>
+    <string name="reports_subtitle">Incidents reported and validated by neighbours</string>
+    <string name="reports_load_error">We couldn\'t load the reports</string>
+    <string name="reports_empty">No reports yet</string>
+    <string name="reports_empty_mine">You haven\'t reported anything yet</string>
+    <string name="reports_empty_hint">Report what you see on the street to warn other neighbours.</string>
+    <string name="reports_tab_community">Community</string>
+    <string name="reports_tab_mine">My reports</string>
+    <string name="report_yours">Yours</string>
+    <string name="report_no_address">No address</string>
+    <string name="report_confirmations">%1$d confirmed · %2$d refuted</string>
+    <string name="report_validated">Validated</string>
+    <string name="report_validate">Validate</string>
+    <string name="report_refute">Refute</string>
+    <string name="report_view_map">Map</string>
+    <string name="report_delete_title">Delete report?</string>
+    <string name="report_delete_message">It will disappear for the whole community.</string>
+    <string name="report_cat_robbery">Robbery</string>
+    <string name="report_cat_dark_zone">Dark area</string>
+    <string name="report_cat_harassment">Harassment</string>
+    <string name="report_cat_suspicious">Suspicious</string>
+    <string name="report_cat_other">Other</string>
+    <string name="report_form_title">Report an incident on the street</string>
+    <string name="report_form_subtitle">Your report warns neighbours and improves safe routes.</string>
+    <string name="report_form_type">What happened?</string>
+    <string name="report_form_type_hint">You can choose up to 2 types.</string>
+    <string name="report_form_location">Location</string>
+    <string name="report_form_address">Detected address</string>
+    <string name="report_locating">Detecting your location…</string>
+    <string name="report_demo_location_hint">Demo location (no GPS or outside Lima). Edit the address if needed.</string>
+    <string name="report_form_description">Describe what happened</string>
+    <string name="report_form_privacy">The report and its location will be visible to the community. Don\'t include personal data.</string>
+    <string name="report_send">Send report</string>
+    <string name="report_address_required">Enter the address or a reference</string>
+    <string name="report_description_required">Describe it in at least 10 characters</string>
+    <string name="report_published">Report published. Thanks for looking after your community!</string>
+    <string name="report_vote_saved">Your vote was saved</string>
+    <string name="report_deleted">Report deleted</string>
+    <string name="report_button">Report</string>
+    <string name="reports_chip">Reports</string>
+    <string name="route_reports_list">See report list</string>
+
+    <!-- Phase 3: welcome and permissions -->
+    <string name="welcome_title_1">Walk calmly. We\'re with you.</string>
+    <string name="welcome_body_1">Safer routes, live company and an immediate response when it matters most.</string>
+    <string name="welcome_title_2">Safe routes with AI</string>
+    <string name="welcome_body_2">We show you the way that avoids risk zones and your neighbours\' reports.</string>
+    <string name="welcome_title_3">Your trusted network, always close</string>
+    <string name="welcome_body_3">One press of your panic button alerts your priority contacts with your location.</string>
+    <string name="welcome_page_desc">Page %1$d of %2$d</string>
+    <string name="perm_title">We need your permission</string>
+    <string name="perm_subtitle">To protect you while you move around. Here\'s what we use each one for.</string>
+    <string name="perm_location_title">Location</string>
+    <string name="perm_location_reason">To plan safe routes, show nearby risk zones and send your location in an SOS.</string>
+    <string name="perm_bluetooth_title">Bluetooth</string>
+    <string name="perm_bluetooth_reason">To pair your panic button and the smart sensor.</string>
+    <string name="perm_notifications_title">Priority notifications</string>
+    <string name="perm_notifications_reason">To warn you about SOS alerts from your contacts and risk zones on your route.</string>
+    <string name="perm_privacy_note">Your location is only shared with your contacts during an SOS or tracking that you start.</string>
+    <string name="perm_allow_continue">Allow and continue</string>
+    <string name="perm_not_now">Not now</string>
+
+    <!-- Phase 3: history and notifications -->
+    <string name="alert_history_subtitle">Your SOS alerts, newest first</string>
+    <string name="alert_history_load_error">We couldn\'t load your history</string>
+    <string name="alert_history_empty_hint">When you send an SOS it will appear here with its status.</string>
+    <string name="alert_history_see_all">See full history</string>
+    <string name="filter_all">All</string>
+    <string name="alert_police_short">PNP / Serenazgo</string>
+    <string name="alert_mark_resolved">Mark as resolved</string>
+    <string name="alert_resolve_title">Close this alert?</string>
+    <string name="alert_resolve_message">Tell us how it ended. It helps us measure false alarms.</string>
+    <string name="alert_resolve_real">It was real</string>
+    <string name="alert_resolve_false">False alarm</string>
+    <string name="alert_resolved_message">Alert closed</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_unread">%1$d unread</string>
+    <string name="notifications_all_read">You\'re up to date</string>
+    <string name="notifications_mark_all">Mark all read</string>
+    <string name="notifications_load_error">We couldn\'t load your notifications</string>
+    <string name="notifications_empty">No notifications</string>
+    <string name="notifications_empty_hint">Alerts from your network, routes and reports will appear here.</string>
+    <string name="notifications_bell_desc">Notifications, %1$d unread</string>
+    <string name="notification_delete">Delete notification</string>
+    <string name="notification_deleted">Notification deleted</string>
+
+    <!-- Phase 3: history filters -->
+    <string name="filter_active">Active</string>
+    <string name="filter_resolved">Resolved</string>
+    <string name="filter_cancelled">Cancelled</string>
+
+    <!-- EXP-03 and EXP-04 -->
+    <string name="trust_step">Step %1$d of %2$d</string>
+    <string name="trust_later">I\'ll do it later</string>
+    <string name="trust_start">Get started</string>
+    <string name="trust_next">Next</string>
+    <string name="trust_save">Save as priority contact</string>
+    <string name="trust_intro_title">Add your first trusted person</string>
+    <string name="trust_intro_body">Your SOS only works if someone receives it. It takes less than a minute.</string>
+    <string name="trust_intro_point_1">They\'re notified first when you send an SOS</string>
+    <string name="trust_intro_point_2">They can follow your trip only when you share it</string>
+    <string name="trust_intro_point_3">You can change or remove them anytime</string>
+    <string name="trust_contact_title">Who should we notify?</string>
+    <string name="trust_contact_body">A family member, partner or friend who usually answers.</string>
+    <string name="trust_privacy_title">What %1$s will see</string>
+    <string name="trust_privacy_rule">They\'ll see your location only when you start tracking or an SOS.</string>
+    <string name="trust_privacy_example">Example of what they\'ll receive:</string>
+    <string name="trust_example_app">SecuraNet · now</string>
+    <string name="trust_example_title">SOS alert activated</string>
+    <string name="trust_example_body">Your contact needs help. Tap to see their location.</string>
+    <string name="trust_priority_note">They\'ll be saved as a priority contact (★).</string>
+    <string name="nudge_title">Risk zone reported nearby</string>
+    <string name="nudge_extra_minutes">Safe detour: +%1$d min</string>
+    <string name="nudge_take_detour">Take safe detour</string>
+    <string name="nudge_keep_route">Keep my route</string>
+    <string name="nudge_detour_taken">Route updated to avoid the zone</string>
+    <string name="route_detours_taken">Detours taken: %1$d</string>
+    <string name="route_simulation_start">Simulate walk (demo)</string>
+    <string name="route_simulation_pause">Pause simulation</string>
+
+    <!-- QA tools -->
+    <string name="qa_tools_title">QA tools (debug build only)</string>
+    <string name="qa_force_b">Force variant B</string>
+    <string name="qa_force_b_hint">Turns on all 5 experiments locally. No events are sent while it\'s on.</string>
 </resources>
