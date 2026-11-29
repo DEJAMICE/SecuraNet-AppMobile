@@ -27,7 +27,8 @@ import com.example.securanet.ui.theme.*
 
 @Composable
 fun DevicesScreen(
-    viewModel: DevicesViewModel
+    viewModel: DevicesViewModel,
+    onSimulateFall: (() -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -35,14 +36,14 @@ fun DevicesScreen(
 
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarHostState.showSnackbar(context.getString(message))
             viewModel.clearSnackbarMessage()
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = SoftBackground
+        containerColor = PageBackground
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -56,7 +57,8 @@ fun DevicesScreen(
                 onUnlinkRequested = { device -> viewModel.requestUnlink(device) },
                 onReconnect = { device -> viewModel.reconnectDevice(device.id) },
                 onLinkSensor = { viewModel.openLinkSheet(DeviceType.SMART_SENSOR) },
-                onOpenHowToLink = { viewModel.openHowToLinkSheet() }
+                onOpenHowToLink = { viewModel.openHowToLinkSheet() },
+                onSimulateFall = onSimulateFall
             )
 
             // Unlink confirmation dialog
@@ -68,7 +70,7 @@ fun DevicesScreen(
 
                 AlertDialog(
                     onDismissRequest = viewModel::dismissUnlinkDialog,
-                    containerColor = SurfaceWhite,
+                    containerColor = CardSurface,
                     title = { Text(stringResource(id = R.string.device_unlink_dialog_title)) },
                     text = {
                         Text(stringResource(id = R.string.device_unlink_dialog_message, displayName))
@@ -149,7 +151,8 @@ fun DevicesScreenContent(
     onReconnect: (Device) -> Unit,
     onLinkSensor: () -> Unit,
     onOpenHowToLink: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onSimulateFall: (() -> Unit)? = null
 ) {
     val linkedDevices = state.devices.filter { it.isLinked }
     val connectedCount = linkedDevices.count { it.isConnected }
@@ -219,25 +222,25 @@ fun DevicesScreenContent(
                             modifier = Modifier
                                 .size(140.dp)
                                 .clip(CircleShape)
-                                .background(NavyPrimary.copy(alpha = 0.05f))
+                                .background(BrandPrimary.copy(alpha = 0.05f))
                         )
                         Box(
                             modifier = Modifier
                                 .size(100.dp)
                                 .clip(CircleShape)
-                                .background(NavyPrimary.copy(alpha = 0.1f))
+                                .background(BrandPrimary.copy(alpha = 0.1f))
                         )
                         Box(
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape)
-                                .background(NavyPrimary),
+                                .background(BrandPrimary),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.devices_24px),
                                 contentDescription = null,
-                                tint = OnNavy,
+                                tint = OnBrandPrimary,
                                 modifier = Modifier.size(30.dp)
                             )
                         }
@@ -267,8 +270,8 @@ fun DevicesScreenContent(
                     Button(
                         onClick = onLinkNewDevice,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = OnNavy
+                            containerColor = BrandPrimary,
+                            contentColor = OnBrandPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -297,7 +300,7 @@ fun DevicesScreenContent(
                         Icon(
                             painter = painterResource(id = R.drawable.help_outline_24px),
                             contentDescription = null,
-                            tint = NavyPrimary,
+                            tint = BrandPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -305,7 +308,7 @@ fun DevicesScreenContent(
                             text = stringResource(id = R.string.how_to_link_device_link),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = NavyPrimary
+                            color = BrandPrimary
                         )
                     }
                 }
@@ -409,6 +412,12 @@ fun DevicesScreenContent(
                     )
                 }
 
+                // EXP-01 demo: simulate the smart sensor detecting a fall
+                val sensorLinked = state.devices.any { it.type == DeviceType.SMART_SENSOR && it.isLinked }
+                if (sensorLinked && onSimulateFall != null) {
+                    item { SimulateFallCard(onSimulateFall) }
+                }
+
                 // Bottom + Link new device action button & How do I link link
                 item {
                     Column(
@@ -443,7 +452,7 @@ fun DevicesScreenContent(
                             Icon(
                                 painter = painterResource(id = R.drawable.help_outline_24px),
                                 contentDescription = null,
-                                tint = NavyPrimary,
+                                tint = BrandPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -451,7 +460,7 @@ fun DevicesScreenContent(
                                 text = stringResource(id = R.string.how_to_link_device_link),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = NavyPrimary
+                                color = BrandPrimary
                             )
                         }
                     }
@@ -502,5 +511,46 @@ fun DevicesScreen_Connected_Preview() {
             onLinkSensor = {},
             onOpenHowToLink = {}
         )
+    }
+}
+
+/** Demo trigger for the automatic alert (sensor anomaly → countdown → SOS). */
+@Composable
+private fun SimulateFallCard(onSimulateFall: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = BannerAttentionBackground,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(
+                    painter = painterResource(id = R.drawable.warning_24px),
+                    contentDescription = null,
+                    tint = SosRed,
+                    modifier = Modifier.size(22.dp)
+                )
+                Text(
+                    text = stringResource(id = R.string.simulate_fall_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = BannerAttentionText
+                )
+            }
+            Text(
+                text = stringResource(id = R.string.simulate_fall_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = BannerAttentionText
+            )
+            OutlinedButton(
+                onClick = onSimulateFall,
+                border = androidx.compose.foundation.BorderStroke(1.dp, SosRed),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = SosRed),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+            ) {
+                Text(stringResource(id = R.string.simulate_fall_action), fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.securanet.R
 import com.example.securanet.domain.model.Contact
+import com.example.securanet.presentation.sos.DispatchStatus
 import com.example.securanet.presentation.sos.SosPhase
 import com.example.securanet.presentation.sos.SosViewModel
 import com.example.securanet.ui.theme.MapBackground
@@ -59,6 +61,14 @@ import androidx.compose.ui.draw.clip
 @Composable
 fun HomeScreen(
     viewModel: SosViewModel,
+    mapViewModel: com.example.securanet.presentation.map.MapViewModel,
+    reportsViewModel: com.example.securanet.presentation.reports.ReportsViewModel,
+    onOpenReports: () -> Unit,
+    unreadNotifications: Int,
+    onOpenNotifications: () -> Unit,
+    showWhereToCard: Boolean,
+    onHomeViewed: () -> Unit,
+    onOpenSafeRoute: (entryPoint: String) -> Unit,
     onNavigateToTrustedNetwork: () -> Unit,
     onNavigateToDevices: () -> Unit
 ) {
@@ -71,18 +81,46 @@ fun HomeScreen(
             isHolding    = state.phase == SosPhase.HOLDING,
             onHoldStart  = viewModel::onSosHoldStart,
             onHoldRelease = viewModel::onSosHoldRelease,
-            onNavigateToDevices = onNavigateToDevices
+            onNavigateToDevices = onNavigateToDevices,
+            showWhereToCard = showWhereToCard,
+            onHomeViewed = onHomeViewed,
+            onOpenSafeRoute = onOpenSafeRoute,
+            mapViewModel = mapViewModel,
+            reportsViewModel = reportsViewModel,
+            onOpenReports = onOpenReports,
+            unreadNotifications = unreadNotifications,
+            onOpenNotifications = onOpenNotifications
         )
-        SosPhase.COUNTDOWN -> CountdownScreen(
-            seconds    = state.countdownSeconds,
-            onCancel   = viewModel::cancelCountdown,
-            onSendNow  = viewModel::confirmSend
-        )
+        SosPhase.COUNTDOWN -> if (state.showFullScreenOkButton) {
+            // EXP-01 variant B (US18)
+            ImOkFullScreen(
+                seconds   = state.countdownSeconds,
+                total     = state.countdownTotal,
+                onImOk    = viewModel::cancelCountdown,
+                onSendNow = viewModel::confirmSend
+            )
+        } else {
+            CountdownScreen(
+                seconds     = state.countdownSeconds,
+                total       = state.countdownTotal,
+                isAutoAlert = state.isAutoAlert,
+                onCancel    = viewModel::cancelCountdown,
+                onSendNow   = viewModel::confirmSend
+            )
+        }
         SosPhase.SENT -> SosSentScreen(
             priorityContacts         = state.priorityContacts,
             hasNoContacts            = state.hasNoContacts,
             hasContactsButNoPriority = state.hasContactsButNoPriority,
             cancelHoldProgress       = state.cancelHoldProgress,
+            dispatchStatus           = state.dispatchStatus,
+            dispatchError            = state.dispatchError,
+            contactsNotifiedCount    = state.contactsNotifiedCount,
+            policeNotified           = state.policeNotified,
+            locationAddress          = state.locationAddress,
+            alertLocation            = state.alertLocation,
+            isLocationSimulated      = state.isLocationSimulated,
+            onRetryDispatch          = viewModel::dispatchAlert,
             onCancelAlertHoldStart   = viewModel::onCancelAlertHoldStart,
             onCancelAlertHoldRelease = viewModel::onCancelAlertHoldRelease,
             onNavigateToTrustedNetwork = {
@@ -104,16 +142,65 @@ private fun HomeIdleScreen(
     isHolding: Boolean,
     onHoldStart: () -> Unit,
     onHoldRelease: () -> Unit,
-    onNavigateToDevices: () -> Unit
+    onNavigateToDevices: () -> Unit,
+    showWhereToCard: Boolean,
+    onHomeViewed: () -> Unit,
+    onOpenSafeRoute: (String) -> Unit,
+    mapViewModel: com.example.securanet.presentation.map.MapViewModel,
+    reportsViewModel: com.example.securanet.presentation.reports.ReportsViewModel,
+    onOpenReports: () -> Unit,
+    unreadNotifications: Int,
+    onOpenNotifications: () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        MapPlaceholder(modifier = Modifier.fillMaxSize())
+    // M11: the report sheet opens on top of the map
+    com.example.securanet.ui.reports.ReportDialogs(reportsViewModel)
 
-        PanicButtonChip(
-            status = panicButtonStatus,
-            onNavigateToDevices = onNavigateToDevices,
-            modifier = Modifier.align(Alignment.TopCenter)
+    LaunchedEffect(Unit) { onHomeViewed() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        HomeMap(mapViewModel = mapViewModel, modifier = Modifier.fillMaxSize())
+
+        HomeMapControls(
+            mapViewModel = mapViewModel,
+            onReport = reportsViewModel::openForm,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 196.dp) // above the SOS button
         )
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            if (showWhereToCard) {
+                // EXP-02 · variant B (US20): shortcut straight to the destination search
+                WhereToCard(onClick = { onOpenSafeRoute("dashboard_card") }, modifier = Modifier.padding(top = 16.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(androidx.compose.foundation.rememberScrollState())
+            ) {
+                if (!showWhereToCard) {
+                    // Control (A): the route planner is reachable from a map chip
+                    SafeRouteChip(onClick = { onOpenSafeRoute("map_chip") }, modifier = Modifier.padding(top = 16.dp))
+                }
+                ReportsChip(onClick = onOpenReports, modifier = Modifier.padding(top = 16.dp))
+                PanicButtonChip(
+                    status = panicButtonStatus,
+                    onNavigateToDevices = onNavigateToDevices
+                )
+            }
+            NotificationBell(unread = unreadNotifications, onClick = onOpenNotifications, modifier = Modifier.padding(start = 8.dp, top = 16.dp))
+            }
+            RiskZoneCard(mapViewModel = mapViewModel, modifier = Modifier.padding(top = 12.dp))
+        }
 
         SosHoldButton(
             holdProgress  = holdProgress,
@@ -124,6 +211,104 @@ private fun HomeIdleScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 40.dp)
         )
+    }
+}
+
+/** "¿A dónde vas?" search-style card (EXP-02 variant B). */
+@Composable
+private fun WhereToCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 6.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Icon(painterResource(R.drawable.search_24px), contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+            }
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(stringResource(R.string.where_to_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.where_to_subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(painterResource(R.drawable.chevron_right_24px), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Bell with unread badge (GET /notifications/unread-count). */
+@Composable
+private fun NotificationBell(unread: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val desc = stringResource(R.string.notifications_bell_desc, unread)
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = com.example.securanet.ui.theme.MapOverlaySurface,
+        shadowElevation = 3.dp,
+        modifier = modifier
+            .size(48.dp)
+            .semantics { contentDescription = desc }
+    ) {
+        BadgedBox(
+            badge = {
+                if (unread > 0) {
+                    Badge(containerColor = SosRed, contentColor = Color.White) {
+                        Text(if (unread > 9) "9+" else unread.toString())
+                    }
+                }
+            },
+            modifier = Modifier.padding(12.dp)
+        ) {
+            Icon(
+                painterResource(R.drawable.notifications_active_24px),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReportsChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = com.example.securanet.ui.theme.MapOverlaySurface,
+        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Icon(painterResource(R.drawable.warning_24px), contentDescription = null, tint = SosRed, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.reports_chip), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+@Composable
+private fun SafeRouteChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = com.example.securanet.ui.theme.MapOverlaySurface,
+        shadowElevation = 3.dp,
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Icon(painterResource(R.drawable.map_24px), contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.nav_safe_route), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
 
@@ -142,7 +327,7 @@ private fun PanicButtonChip(
     Surface(
         onClick = onNavigateToDevices,
         shape = CircleShape,
-        color = com.example.securanet.ui.theme.SurfaceWhite.copy(alpha = 0.95f),
+        color = com.example.securanet.ui.theme.CardSurface.copy(alpha = 0.95f),
         shadowElevation = 3.dp,
         modifier = modifier
             .padding(top = 16.dp)
@@ -216,8 +401,9 @@ private fun SosHoldButton(
                 }
         ) {
             // Soft halo (static, behind everything)
+            val halo = SosHalo
             Canvas(modifier = Modifier.fillMaxSize()) {
-                drawCircle(color = SosHalo, radius = size.minDimension / 2f)
+                drawCircle(color = halo, radius = size.minDimension / 2f)
             }
 
             // Progress arc drawn on a slightly smaller canvas to leave halo visible
@@ -271,7 +457,7 @@ private fun SosHoldButton(
         // Caption below the button
         Surface(
             shape = RoundedCornerShape(50),
-            color = Color.White.copy(alpha = 0.85f)
+            color = com.example.securanet.ui.theme.MapOverlaySurface
         ) {
             Text(
                 text     = caption,
@@ -283,49 +469,6 @@ private fun SosHoldButton(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Map placeholder (Canvas) – styled like the design image
-// ─────────────────────────────────────────────────────────────────────────────
-
-@Composable
-fun MapPlaceholder(modifier: Modifier = Modifier) {
-    val dotNavy = Color(0xFF1A2B4A)
-
-    Canvas(modifier = modifier.background(MapBackground)) {
-        val w    = size.width
-        val h    = size.height
-        val step = 56.dp.toPx()
-        val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 7f))
-
-        // Grid lines
-        var x = 0f
-        while (x <= w) { drawLine(MapGrid, Offset(x, 0f), Offset(x, h), 1.dp.toPx()); x += step }
-        var y = 0f
-        while (y <= h) { drawLine(MapGrid, Offset(0f, y), Offset(w, y), 1.dp.toPx()); y += step }
-
-        // Risk zone 1 – upper right (diagonal hatch simulation with fill + border)
-        val rz1 = Offset(w * 0.54f, h * 0.10f)
-        val rz1s = Size(w * 0.32f, h * 0.20f)
-        drawRect(RiskZoneFill, topLeft = rz1, size = rz1s)
-        drawRect(RiskZoneBorder, topLeft = rz1, size = rz1s,
-            style = Stroke(2.dp.toPx(), pathEffect = dash))
-
-        // Risk zone 2 – lower left
-        val rz2 = Offset(w * 0.04f, h * 0.57f)
-        val rz2s = Size(w * 0.30f, h * 0.18f)
-        drawRect(RiskZoneFill, topLeft = rz2, size = rz2s)
-        drawRect(RiskZoneBorder, topLeft = rz2, size = rz2s,
-            style = Stroke(2.dp.toPx(), pathEffect = dash))
-
-        // Location dot – grey outer ring, navy fill (matches design)
-        val cx = w * 0.40f
-        val cy = h * 0.47f
-        drawCircle(Color(0xFFAAAAAA), 22.dp.toPx(), Offset(cx, cy))   // shadow/ring
-        drawCircle(Color.White,       18.dp.toPx(), Offset(cx, cy))
-        drawCircle(Color(0xFF555555), 10.dp.toPx(), Offset(cx, cy))   // grey centre
-        drawCircle(dotNavy,            5.dp.toPx(), Offset(cx, cy))   // navy pip
-    }
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // COUNTDOWN — full screen
@@ -334,6 +477,8 @@ fun MapPlaceholder(modifier: Modifier = Modifier) {
 @Composable
 private fun CountdownScreen(
     seconds: Int,
+    total: Int,
+    isAutoAlert: Boolean,
     onCancel: () -> Unit,
     onSendNow: () -> Unit
 ) {
@@ -394,7 +539,7 @@ private fun CountdownScreen(
 
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text       = stringResource(R.string.sos_countdown_title),
+                    text       = stringResource(if (isAutoAlert) R.string.auto_alert_title else R.string.sos_countdown_title),
                     style      = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign  = TextAlign.Center,
@@ -434,7 +579,7 @@ private fun CountdownScreen(
                         style      = Stroke(strokePx, cap = StrokeCap.Round)
                     )
                     // Red arc (5 - seconds / 5 to show how much has elapsed)
-                    val elapsed = 1f - (seconds / 5f)
+                    val elapsed = 1f - (seconds / total.coerceAtLeast(1).toFloat())
                     drawArc(
                         color      = SosRed,
                         startAngle = -90f,
@@ -530,6 +675,14 @@ private fun SosSentScreen(
     hasNoContacts: Boolean,
     hasContactsButNoPriority: Boolean,
     cancelHoldProgress: Float,
+    dispatchStatus: DispatchStatus,
+    dispatchError: Int?,
+    contactsNotifiedCount: Int,
+    policeNotified: Boolean,
+    locationAddress: String,
+    alertLocation: com.example.securanet.domain.model.LatLng?,
+    isLocationSimulated: Boolean,
+    onRetryDispatch: () -> Unit,
     onCancelAlertHoldStart: () -> Unit,
     onCancelAlertHoldRelease: () -> Unit,
     onNavigateToTrustedNetwork: () -> Unit
@@ -599,6 +752,14 @@ private fun SosSentScreen(
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            DispatchStatusCard(
+                status = dispatchStatus,
+                errorRes = dispatchError,
+                contactsNotifiedCount = contactsNotifiedCount,
+                policeNotified = policeNotified,
+                onRetry = onRetryDispatch
+            )
+
             when {
                 hasNoContacts -> InfoSection(
                     iconRes     = R.drawable.warning_24px,
@@ -618,7 +779,7 @@ private fun SosSentScreen(
             }
 
             // Simulated location section
-            SectionLabel(stringResource(R.string.sos_simulated_location))
+            SectionLabel(stringResource(if (isLocationSimulated) R.string.sos_simulated_location else R.string.sos_live_location))
             Surface(
                 shape           = RoundedCornerShape(12.dp),
                 shadowElevation = 2.dp,
@@ -626,17 +787,33 @@ private fun SosSentScreen(
                     .fillMaxWidth()
                     .height(160.dp)
             ) {
-                MapPlaceholder(modifier = Modifier.fillMaxSize())
+                val point = alertLocation ?: com.example.securanet.domain.model.LimaDemoData.UPC_SAN_ISIDRO.location
+                com.example.securanet.ui.map.SecuraMap(
+                    camera = com.example.securanet.ui.map.MapCamera(center = point, zoom = 16.0),
+                    userLocation = point,
+                    riskZones = com.example.securanet.domain.model.LimaDemoData.riskZones,
+                    interactive = false,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            if (locationAddress.isNotBlank()) {
+                Text(
+                    text = locationAddress,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
-            // Disclaimer
-            Text(
-                text      = stringResource(R.string.sos_prototype_disclaimer),
-                style     = MaterialTheme.typography.labelSmall,
-                color     = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier  = Modifier.fillMaxWidth()
-            )
+            // Disclaimer (only when the GPS fix was not available / outside Lima)
+            if (isLocationSimulated) {
+                Text(
+                    text      = stringResource(R.string.sos_prototype_disclaimer),
+                    style     = MaterialTheme.typography.labelSmall,
+                    color     = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier  = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         // ── Pinned action buttons ─────────────────────────────────────────────
@@ -689,6 +866,81 @@ private fun SosSentScreen(
 // Reusable sub-composables
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Backend dispatch feedback: sending → registered (contacts / authorities) → or retry on failure. */
+@Composable
+private fun DispatchStatusCard(
+    status: DispatchStatus,
+    errorRes: Int?,
+    contactsNotifiedCount: Int,
+    policeNotified: Boolean,
+    onRetry: () -> Unit
+) {
+    val isFailed = status == DispatchStatus.FAILED
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (isFailed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite }
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (status) {
+                DispatchStatus.IDLE, DispatchStatus.SENDING -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CircularProgressIndicator(
+                        strokeWidth = 2.5.dp,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        stringResource(R.string.sos_dispatch_sending),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+                DispatchStatus.SENT -> {
+                    DispatchCheckRow(stringResource(R.string.sos_dispatch_location))
+                    DispatchCheckRow(stringResource(R.string.sos_dispatch_contacts, contactsNotifiedCount))
+                    if (policeNotified) DispatchCheckRow(stringResource(R.string.sos_dispatch_police))
+                }
+                DispatchStatus.FAILED -> {
+                    Text(
+                        text = stringResource(R.string.sos_dispatch_failed) +
+                            (errorRes?.let { "\n" + stringResource(it) } ?: ""),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Button(
+                        onClick = onRetry,
+                        colors = ButtonDefaults.buttonColors(containerColor = SosRed, contentColor = Color.White),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(stringResource(R.string.retry), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DispatchCheckRow(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(
+            painter = painterResource(R.drawable.check_circle_24px),
+            contentDescription = null,
+            tint = com.example.securanet.ui.theme.SuccessColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
 /** Card listing all notified priority contacts with green check icons. */
 @Composable
 private fun NotifiedContactsCard(contacts: List<Contact>) {
@@ -723,7 +975,7 @@ private fun NotifiedContactRow(contact: Contact) {
         Icon(
             painter            = painterResource(R.drawable.check_circle_24px),
             contentDescription = null,
-            tint               = Color(0xFF2E7D32),   // green check
+            tint               = com.example.securanet.ui.theme.SuccessColor,
             modifier           = Modifier.size(22.dp)
         )
         Column {
@@ -811,8 +1063,9 @@ private fun CancelAlertHoldButton(
         animationSpec = tween(80),
         label         = "cancelHoldProgress"
     )
-    val navy       = MaterialTheme.colorScheme.primary          // navy
-    val navyLight  = MaterialTheme.colorScheme.primaryContainer
+    // Track = brand primary; progress = darker overlay so the white label stays readable
+    val track    = MaterialTheme.colorScheme.primary
+    val progress = Color.Black.copy(alpha = 0.30f)
 
     Box(
         contentAlignment = Alignment.Center,
@@ -831,11 +1084,11 @@ private fun CancelAlertHoldButton(
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val radius = CornerRadius(28.dp.toPx())
-            // Background pill (light navy tint)
-            drawRoundRect(color = navyLight, cornerRadius = radius)
-            // Fill progress (dark navy)
+            // Background pill
+            drawRoundRect(color = track, cornerRadius = radius)
+            // Fill progress
             drawRoundRect(
-                color        = navy,
+                color        = progress,
                 size         = Size(size.width * animatedProgress, size.height),
                 cornerRadius = radius
             )

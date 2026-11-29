@@ -35,9 +35,9 @@ fun DeviceCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = CardSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+        border = BorderStroke(1.dp, CardBorder)
     ) {
         Column(
             modifier = Modifier
@@ -59,7 +59,7 @@ fun DeviceCard(
                 val iconTint = when {
                     !device.isLinked -> MaterialTheme.colorScheme.onSurfaceVariant
                     isLowBattery -> SosRed
-                    device.isConnected -> NavyPrimary
+                    device.isConnected -> BrandPrimary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
 
@@ -97,11 +97,14 @@ fun DeviceCard(
 
                     Spacer(modifier = Modifier.height(2.dp))
 
-                    val statusText = when {
+                    val baseStatus = when {
                         !device.isLinked -> stringResource(id = R.string.device_status_not_linked)
                         device.isConnected -> stringResource(id = R.string.device_status_connected)
                         else -> stringResource(id = R.string.device_status_last_seen, device.lastSeenMinutes)
                     }
+                    val statusText = if (device.isLinked && device.deviceCode.isNotBlank()) {
+                        "${device.deviceCode} · $baseStatus"
+                    } else baseStatus
 
                     Text(
                         text = statusText,
@@ -122,7 +125,7 @@ fun DeviceCard(
 
                 val batteryColor = when {
                     isLowBattery -> SosRed
-                    device.isConnected -> NavyPrimary
+                    device.isConnected -> BrandPrimary
                     else -> NeutralBadgeText
                 }
 
@@ -205,8 +208,8 @@ fun DeviceCard(
                     Button(
                         onClick = onLinkSensor,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = OnNavy
+                            containerColor = BrandPrimary,
+                            contentColor = OnBrandPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -228,8 +231,8 @@ fun DeviceCard(
                     Button(
                         onClick = { onTestSignal(device) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = OnNavy
+                            containerColor = BrandPrimary,
+                            contentColor = OnBrandPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -276,8 +279,8 @@ fun DeviceCard(
                         onClick = { onReconnect(device) },
                         enabled = !isReconnecting,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = NavyPrimary,
-                            contentColor = OnNavy
+                            containerColor = BrandPrimary,
+                            contentColor = OnBrandPrimary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -287,7 +290,7 @@ fun DeviceCard(
                         if (isReconnecting) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
-                                color = OnNavy,
+                                color = OnBrandPrimary,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
